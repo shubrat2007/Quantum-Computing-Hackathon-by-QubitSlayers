@@ -1,0 +1,41 @@
+import math
+
+
+def generate_keys(p: int, q: int, e: int = 17):
+    n = p * q
+    phi = (p - 1) * (q - 1)
+    if math.gcd(e, phi) != 1:
+        raise ValueError("e must be coprime to phi(n)")
+    d = pow(e, -1, phi)
+    return (e, n), (d, n)
+
+
+def encrypt_text(text: str, public_key: tuple[int, int]) -> list[int]:
+    e, n = public_key
+    # Convert each UTF-8 byte of the user's text into an encrypted integer
+    return [pow(byte, e, n) for byte in text.encode("utf-8")]
+
+
+def decrypt_text(ciphertext: list[int], private_key: tuple[int, int]) -> str:
+    d, n = private_key
+    # Decrypt each integer back into its original byte, then decode to text
+    decrypted_bytes = bytes([pow(num, d, n) for num in ciphertext])
+    return decrypted_bytes.decode("utf-8")
+
+
+if __name__ == "__main__":
+    public_key, private_key = generate_keys(p=157, q=199, e=17)
+
+    print("Public Key (e, n):", public_key)
+    print("Private Key (d, n):", private_key)
+
+    while True:
+        user_text = input("\nEnter text to encrypt (or type 'exit' to quit): ")
+        if user_text.lower() == "exit":
+            break
+
+        encrypted = encrypt_text(user_text, public_key)
+        decrypted = decrypt_text(encrypted, private_key)
+
+        print("Encrypted Ciphertext:", encrypted)
+        print("Decrypted Text:", decrypted)
