@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Quantum-Learn-A-Thon | Shor vs. Lattices</title>
+<style>
+:root{color-scheme:light dark;--bg:#f2f5f3;--paper:#fff;--ink:#1d302f;--muted:#586b69;--line:#d6e0dc;--blue:#176b65;--blue-soft:#e2f0ed;--orange:#9a582b;--orange-soft:#f7ede4;--green:#1d7354;--green-soft:#e5f2eb;--purple:#66569a;--red:#aa4650;--shadow:0 14px 36px #193c3510;--header-a:#183d46;--header-b:#1a6159;--header-ink:#f4fbf8;--header-muted:#cbded9;--header-accent:#a9dfd0;--canvas-bg:#f8faf8}
+@media(prefers-color-scheme:dark){:root{--bg:#111a1b;--paper:#1a2728;--ink:#e7f0ed;--muted:#afc0bb;--line:#344544;--blue:#75c8bb;--blue-soft:#203c39;--orange:#e7a36f;--orange-soft:#3c2d22;--green:#78c7a2;--green-soft:#1d392d;--purple:#b7a5ef;--red:#f08d91;--shadow:0 14px 36px #0003;--header-a:#102b32;--header-b:#174842;--header-ink:#f4fbf8;--header-muted:#c3d9d3;--header-accent:#a9dfd0;--canvas-bg:#172222}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 90%,var(--blue-soft)) 45%,var(--bg));color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,select,input{font:inherit;color:inherit}
+button,select{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:.55rem .8rem}
+button{cursor:pointer;font-weight:650}
+button:hover{border-color:var(--blue);color:var(--blue)}
+button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{width:min(1160px,calc(100% - 32px));margin:auto}
+header{padding:2.4rem 0 1.8rem;background:linear-gradient(118deg,var(--header-a),var(--header-b));border-bottom:4px solid var(--blue);color:var(--header-ink)}
+h1{font-size:clamp(2.15rem,4vw,3.5rem);line-height:1.08;letter-spacing:-.045em;margin:.5rem 0}
+.eyebrow{font-size:.77rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--header-accent)}
+.subtitle{color:var(--header-muted);max-width:760px;margin:.7rem 0 1.2rem;font-size:1.08rem}
+.goals{background:color-mix(in srgb,var(--paper) 96%,var(--blue-soft));border:1px solid color-mix(in srgb,var(--header-muted) 50%,transparent);border-radius:14px;padding:.9rem 1.1rem;max-width:980px;box-shadow:0 12px 28px #061b2033;color:var(--ink)}
+.goals strong{color:var(--blue)}
+.goals ul{margin:.35rem 0 0;padding-left:1.25rem;display:flex;gap:.3rem 1.8rem;flex-wrap:wrap}
+.tabs{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);box-shadow:0 5px 16px #163c3510}
+.tabrow{display:flex;gap:.4rem;overflow:auto;padding:.55rem 0;scrollbar-width:thin}
+.tab{white-space:nowrap;border:0;background:transparent;color:var(--muted);border-radius:8px}
+.tab[aria-selected=true]{background:var(--blue);color:#fff;box-shadow:0 3px 9px color-mix(in srgb,var(--blue) 28%,transparent)}
+.tab:focus-visible{outline-offset:-2px}
+main{padding:1.25rem 0 4rem}
+.panel{display:none}
+.panel.active{display:block}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:1rem;margin:0 0 1rem;padding:.35rem 0 .45rem .9rem;border-left:4px solid var(--blue)}
+.section-head h2{margin:0;font-size:clamp(1.45rem,3vw,2rem)}
+.section-head p{margin:.3rem 0 0;color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(240px,.8fr);gap:1rem;align-items:start}
+.layout>div{min-width:0}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:1.1rem;box-shadow:var(--shadow);min-width:0}
+.card h3{color:color-mix(in srgb,var(--ink) 82%,var(--blue))}
+.card h3{margin:0 0 .45rem;font-size:1.08rem}
+.card h4{margin:.8rem 0 .3rem}
+.muted{color:var(--muted)}
+.small{font-size:.88rem}
+.controls{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.controls label{font-weight:650}
+.controls select{min-width:5rem}
+.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.secondary{background:var(--blue-soft);color:var(--blue);border-color:transparent}
+.danger{color:var(--red)}
+.callout{border-left:4px solid var(--blue);background:linear-gradient(100deg,var(--blue-soft),color-mix(in srgb,var(--paper) 45%,var(--blue-soft)));padding:.8rem 1rem;border-radius:0 10px 10px 0;margin:.9rem 0}
+.callout.orange{border-color:var(--orange);background:var(--orange-soft)}
+.callout.green{border-color:var(--green);background:var(--green-soft)}
+.callout p:last-child{margin-bottom:0}
+.stepbox{margin:.9rem 0 0;padding:.8rem .95rem;border:1px solid var(--line);border-radius:10px;background:linear-gradient(115deg,var(--bg),var(--paper));min-height:3.1rem}
+.stepbox strong{color:var(--blue)}
+canvas{display:block;width:100%;height:auto;border-radius:10px;background:var(--canvas-bg);border:1px solid var(--line);touch-action:none}
+.chart{height:250px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:.65rem}
+.stat{background:linear-gradient(145deg,var(--blue-soft),var(--bg));padding:.7rem;border:1px solid color-mix(in srgb,var(--blue) 12%,var(--line));border-radius:10px}
+.stat b{display:block;font-size:1.15rem}
+.math{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+.badge{display:inline-flex;align-items:center;gap:.35rem;padding:.15rem .5rem;border-radius:99px;background:var(--bg);font-size:.8rem;font-weight:700}
+.legend{display:flex;gap:.8rem;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:.35rem}
+.dot{width:.65rem;height:.65rem;border-radius:50%;background:var(--blue);display:inline-block}
+.dot.orange{background:var(--orange)}
+.dot.purple{background:var(--purple)}
+.dot.green{background:var(--green)}
+input[type=range]{accent-color:var(--blue);vertical-align:middle;max-width:180px}
+.matrix{border-collapse:collapse;width:100%;margin:.5rem 0}
+.matrix th,.matrix td{border:1px solid var(--line);padding:.35rem .5rem;text-align:center}
+.matrix th{background:var(--bg)}
+.matrix-wrap{overflow:auto}
+.tooltip{border-bottom:1px dotted currentColor;cursor:help;text-decoration:none}
+.tooltip:focus{border-radius:2px}
+.note{font-size:.84rem;color:var(--muted)}
+.inline{display:inline}
+.quiz-q{border-top:1px solid var(--line);padding:.8rem 0}
+.quiz-q:first-child{border-top:0}
+.quiz-q legend{font-weight:700;padding:0 .2rem}
+.quiz-q label{display:block;padding:.13rem .2rem}
+.feedback{min-height:1.4rem;font-size:.88rem;font-weight:650}
+.correct{color:var(--green)}
+.wrong{color:var(--red)}
+.table-scroll{overflow:auto}
+table.compare{border-collapse:collapse;width:100%;min-width:610px}
+table.compare th,table.compare td{border:1px solid var(--line);padding:.7rem;text-align:left;vertical-align:top}
+table.compare th{background:var(--bg)}
+.rsa{color:var(--orange)}
+.postq{color:var(--green)}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:.82rem;padding:1rem 0 2rem}
+#status{position:fixed;bottom:1rem;right:1rem;z-index:8;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:.7rem 1rem;box-shadow:var(--shadow);max-width:min(90vw,420px);display:none}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.section-head{align-items:start;flex-direction:column}.two{grid-template-columns:1fr}.chart{height:220px}}
+@media(max-width:460px){.wrap{width:calc(100% - 20px)}header{padding-top:1.25rem}.goals ul{display:block}.card{padding:.8rem}.three{grid-template-columns:1fr 1fr}.tabrow{gap:.15rem}.tab{padding:.5rem .65rem;font-size:.88rem}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="eyebrow">Quantum-Learn-A-Thon · Track 4 · Post-Quantum Cryptography</div>
+  <h1>Shor vs. Lattices</h1>
+  <p class="subtitle">Two kinds of math. Two very different quantum stories. See how a quantum computer can reveal a hidden repeat—and why noise makes lattice problems a different challenge.</p>
+  <div class="goals"><strong>What you’ll learn</strong><ul><li>How a repeating pattern can help factor a small number</li><li>How a grid can have many different-looking bases</li><li>How adding small errors changes an equation</li></ul><p class="note"><b>Quick glossary:</b> <abbr class="tooltip" tabindex="0" title="The period is the smallest positive number of steps after which a pattern repeats.">period</abbr> · <abbr class="tooltip" tabindex="0" title="Quantum Fourier transform: a quantum operation that uses interference to reveal frequency patterns.">QFT</abbr> · <abbr class="tooltip" tabindex="0" title="A lattice is a regular, repeating grid of points, built from whole-number combinations of vectors.">lattice</abbr> · <abbr class="tooltip" tabindex="0" title="A basis is a small set of vectors that can be combined using whole numbers to reach every lattice point.">basis</abbr> · <abbr class="tooltip" tabindex="0" title="Shortest Vector Problem: find the shortest nonzero arrow between lattice points.">SVP</abbr> · <abbr class="tooltip" tabindex="0" title="Learning With Errors: find a hidden secret from equations that have small added errors.">LWE</abbr> · <abbr class="tooltip" tabindex="0" title="A modulus is the number at which counting wraps around to zero, like a clock.">modulus</abbr> <span>— hover or focus for a definition</span></p></div>
+</div></header>
+<nav class="tabs" aria-label="Tutorial sections"><div class="wrap tabrow" role="tablist">
+  <button class="tab" id="tab-shor" role="tab" aria-controls="shor" aria-selected="true">1. Shor breaks RSA</button>
+  <button class="tab" id="tab-lattice" role="tab" aria-controls="lattice" aria-selected="false" tabindex="-1">2. Lattices and SVP</button>
+  <button class="tab" id="tab-lwe" role="tab" aria-controls="lwe" aria-selected="false" tabindex="-1">3. Adding noise (LWE)</button>
+  <button class="tab" id="tab-compare" role="tab" aria-controls="compare" aria-selected="false" tabindex="-1">4. Side by side</button>
+</div></nav>
+<main class="wrap">
+<section class="panel active" id="shor" role="tabpanel" aria-labelledby="tab-shor">
+  <div class="section-head"><div><h2>1. Shor breaks RSA (in principle)</h2><p>Use a tiny example to see how a repeating pattern can reveal the factors of a number.</p></div><span class="badge">Small teaching example · not real RSA</span></div>
+  <div class="layout"><div class="card">
+    <div class="controls">
+      <label for="shorN">Number N</label><select id="shorN" aria-label="Choose toy composite N"><option>15</option><option>21</option><option>33</option><option>35</option></select>
+      <label for="shorA">Starting value a</label><select id="shorA" aria-label="Choose a value coprime to N"></select>
+      <span class="badge" id="gcdBadge">gcd = —</span>
+    </div>
+    <div class="controls" style="margin-top:.7rem"><button class="primary" id="shorStep">Next step</button><button id="shorAuto">Play steps</button><button id="shorReset">Start over</button><button class="secondary" id="shorRetry" hidden>Try another measurement</button></div>
+    <div class="stepbox" id="shorExplain" aria-live="polite"><strong>Start here:</strong> pick N and a. Choose a value a that shares no factor with N, then follow the repeating powers.</div>
+    <div class="two" style="margin-top:.8rem"><div><h3>Modular powers f(x) = a<sup>x</sup> mod N</h3><canvas id="periodCanvas" class="chart" aria-label="Bar chart showing the repeating modular exponentiation sequence"></canvas><div class="legend"><span><i class="dot"></i> f(x) residue</span><span><i class="dot orange"></i> highlighted period</span></div></div>
+      <div><h3>After the QFT: likely results</h3><canvas id="qftCanvas" class="chart" aria-label="Probability distribution after the quantum Fourier transform"></canvas><div class="legend"><span><i class="dot purple"></i> likely outcomes</span><span>Peaks point to the repeat length</span></div></div></div>
+    <div class="three" style="margin-top:.8rem"><div class="stat"><span class="muted small">Quantum search range</span><b id="qSize">Q = —</b></div><div class="stat"><span class="muted small">Actual repeat length</span><b id="periodValue">r = —</b></div><div class="stat"><span class="muted small">Measured peak</span><b id="measurement">c = —</b></div></div>
+    <div id="shorResult" class="stepbox" aria-live="polite">The classical chart shows the function; the quantum steps reveal its hidden period.</div>
+  </div><aside class="card"><h3>The big idea: find the repeat</h3>
+    <div class="callout"><p>Try multiplying by a and taking the remainder after dividing by N: <b>f(x) = a<sup>x</sup> mod N</b>. The answers repeat. A quantum computer uses the <abbr class="tooltip" tabindex="0" title="Quantum Fourier transform: a quantum operation that uses interference to reveal frequency patterns.">QFT</abbr> to turn that hidden repeat into peaks we can measure.</p></div>
+    <h4>What is happening?</h4><ol class="small"><li>Pick a starting value a that is coprime to N (their greatest common divisor is 1).</li><li>Find the repeat length r: the first positive r for which a<sup>r</sup> leaves remainder 1.</li><li>Measure part of the quantum state. The remaining values are spaced by r.</li><li>The QFT makes the spacing show up as peaks. A classical fraction calculation estimates r.</li><li>If r is even and a<sup>r/2</sup> is not −1 mod N, greatest-common-divisor calculations can reveal factors.</li></ol>
+    <p><b>Important:</b> the QFT alone does not factor numbers. Shor’s method also needs modular exponentiation and classical post-processing.</p>
+    <p class="note">Factoring has no known efficient classical algorithm; Shor’s algorithm is polynomial in log N on a sufficiently capable fault-tolerant quantum computer. This demo calculates the measured-value-conditioned state directly. It uses Q ≥ N², requiring Q up to 2048 for the selected examples.</p>
+  </aside></div>
+</section>
+
+<section class="panel" id="lattice" role="tabpanel" aria-labelledby="tab-lattice">
+ <div class="section-head"><div><h2>2. Lattices: a grid with many descriptions</h2><p>A lattice is a repeating grid. Different arrows can describe the very same points.</p></div><span class="badge">This 2D example is small enough to solve</span></div>
+ <div class="layout"><div class="card">
+   <div class="controls"><button id="goodBasis" class="secondary">Show simple grid basis</button><button id="badBasis">Show skewed basis (same grid)</button><button id="reduceBasis">Simplify the skewed basis</button><button id="mode3d" aria-pressed="false">Switch to 3D view</button></div>
+   <p class="note">In 2D, drag an arrow tip to change a basis vector (it snaps to half steps). Click the grid to place a target. In 3D, drag to rotate the view.</p>
+   <canvas id="latticeCanvas" width="760" height="500" aria-label="Interactive lattice canvas; drag basis arrow tips or click to place a target"></canvas>
+   <div class="legend" style="margin:.5rem 0"><span><i class="dot"></i> lattice points</span><span><i class="dot orange"></i> shortest vector</span><span><i class="dot purple"></i> target</span><span><i class="dot green"></i> Babai guess</span></div>
+   <div class="three"><div class="stat"><span class="muted small">Shortest nonzero vector</span><b id="shortestInfo">—</b></div><div class="stat"><span class="muted small">Current basis Babai</span><b id="babaiInfo">Click canvas</b></div><div class="stat"><span class="muted small">True closest point</span><b id="closestInfo">—</b></div></div>
+   <div class="stepbox" id="latticeExplain" aria-live="polite"><b>In simple terms:</b> the green mark is Babai’s quick guess for the nearest grid point. The orange dashed line shows the actual nearest point in this small demo.</div>
+ </div><aside class="card"><h3>The big idea: same grid, different arrows</h3>
+   <div class="callout"><b>In plain words:</b> the dots are the grid. The arrows are just a way to describe how to reach each dot.</div>
+   <p>The <abbr class="tooltip" tabindex="0" title="Shortest Vector Problem: find a shortest nonzero vector in a lattice.">SVP</abbr> asks for the shortest nonzero lattice vector. A <abbr class="tooltip" tabindex="0" title="A basis is a set of linearly independent vectors whose integer combinations generate the lattice.">basis</abbr> is not unique: a unimodular change of basis preserves the lattice.</p>
+   <div class="callout orange"><b>The grid stays the same</b><p class="math">new arrow = old arrow + 4 × other arrow</p><p>Changing an arrow this way does not move any grid points. But a long, slanted basis can make Babai’s quick “round to a nearby grid point” guess less accurate.</p></div>
+   <p>In 2D, a short, neat basis is easy to find. In hundreds of dimensions, no efficient classical or quantum method is known for the lattice problems used by cryptography.</p>
+   <p class="note"><b>About 3D mode:</b> it shows a rotating perspective drawing of a small grid. The closest-point comparison is provided for the 2D example.</p>
+ </aside></div>
+</section>
+
+<section class="panel" id="lwe" role="tabpanel" aria-labelledby="tab-lwe">
+ <div class="section-head"><div><h2>3. Add a little noise</h2><p>Small errors can hide a secret in equations. At real cryptographic sizes, searching becomes impractical.</p></div><span class="badge">Learning With Errors · simplified model, not Kyber</span></div>
+ <div class="card" style="margin-bottom:1rem">
+   <div class="controls"><label for="noise">Maximum error: <output id="noiseValue">1</output></label><input id="noise" type="range" min="0" max="3" value="1" aria-label="Maximum absolute error in LWE samples"><button id="newSamples">Generate new samples</button><span class="badge" id="seedBadge">seed 1001</span></div>
+   <p class="note">The slider sets how large an added error can be. The seed number makes each generated set repeatable: click the button to get the next set.</p>
+ </div>
+ <div class="layout"><div>
+  <div class="card"><h3>Part A · One hidden number</h3><p>We hide a number s and make 12 clues: <span class="math">b = a × s + small error (mod q)</span>. The grid wraps around at q, like a clock. With no error, the clues line up exactly. With some error, they spread around the pattern.</p>
+    <div class="controls"><label for="qOne">Grid size q</label><select id="qOne" aria-label="Choose modulus q for one-dimensional example"><option>11</option><option>13</option><option selected>17</option><option>19</option><option>23</option><option>29</option><option>31</option></select><span class="badge">The secret s is hidden</span></div>
+    <canvas id="lweCanvas" width="700" height="390" aria-label="Scatter plot of LWE samples on a modular grid"></canvas>
+    <div class="legend"><span><i class="dot"></i> observed clues</span><span><i class="dot orange"></i> best-fit pattern</span></div>
+    <div id="oneResult" class="stepbox" aria-live="polite"></div>
+    <p class="callout orange"><b>Why the example is small:</b> for one secret, a computer can simply try all q possibilities. With hundreds of secrets, trying every combination means q<sup>n</sup> possibilities. That search grows too quickly. Lattice problems give one way to describe the challenge; this is a security assumption, not a proof that a scheme cannot be broken.</p>
+  </div>
+  <div class="card" style="margin-top:1rem"><h3>Part B · Two hidden numbers</h3><p>Now there are two secrets and four clues. The table shows the numbers used to make each clue. With zero error, the solve button can recover the secrets. With errors, an exact solver usually cannot match every clue.</p>
+    <div class="matrix-wrap" id="matrixDisplay"></div>
+    <div class="controls"><button class="secondary" id="solveLwe">Try an exact solve</button><button id="bruteLwe">Count possible secrets</button></div>
+    <div id="vectorResult" class="stepbox" aria-live="polite"></div><div id="bruteResult" class="stepbox">The search-size estimate below is for illustration, not a measured benchmark.</div>
+    <p class="note">The table below compares how quickly the number of possible secrets grows as we add more hidden numbers. The speed estimate is only an illustration.</p>
+    <div class="table-scroll"><table class="compare"><thead><tr><th>Number of hidden values</th><th>Possible secrets (q = 17)</th><th>At 10⁹ guesses/second (illustration)</th></tr></thead><tbody id="scaleRows"></tbody></table></div>
+  </div>
+ </div><aside>
+  <div class="card"><h3>Part C · A tiny message example</h3><p>In this simplified story, Alice hides one bit in a sum of public clues. Bob uses the secret to remove most of the clues and checks whether the result is closer to 0 or halfway around the grid.</p>
+    <button class="secondary" id="encryptBit">Send another toy bit</button><div id="cryptoDisplay" class="stepbox" aria-live="polite"></div>
+    <p class="note">This is only a teaching sketch, not secure encryption or real Kyber. In this model, too much accumulated error can make Bob read the wrong bit.</p>
+  </div>
+  <div class="card" style="margin-top:1rem"><h3>Why Shor is different</h3>
+    <div class="callout green"><p>Shor finds exact repeating patterns. These noisy clues do not show the same kind of clean repeat for the QFT to reveal.</p></div>
+    <p>The LWE problem is connected to hard lattice problems. No efficient classical or quantum method is known for the cryptographic versions. That is a security assumption—not a promise that a scheme can never be broken.</p>
+    <p><b>In real life:</b> Kyber uses a structured form called Module-LWE. NIST standardized it as <b>ML-KEM (FIPS 203)</b>.</p>
+  </div>
+ </aside></div>
+</section>
+
+<section class="panel" id="compare" role="tabpanel" aria-labelledby="tab-compare">
+ <div class="section-head"><div><h2>4. Compare the approaches</h2><p>One has a pattern Shor can use. The other is built around noisy lattice problems.</p></div><span class="badge">Review what you learned</span></div>
+ <div class="card">
+  <div class="table-scroll"><table class="compare"><thead><tr><th>Question</th><th class="rsa">RSA / ECC (used today)</th><th class="postq">Lattice-based (like ML-KEM)</th></tr></thead>
+  <tbody><tr><th>What hard problem is used?</th><td>RSA relies on factoring large numbers. ECC relies on a related discrete-logarithm problem.</td><td>ML-KEM uses structured noisy equations built from lattices.</td></tr>
+  <tr><th>Is there a repeat for Shor to find?</th><td><b>Yes.</b> Shor can use the repeating pattern in order finding.</td><td><b>Not a known equivalent.</b> Small errors hide the exact pattern.</td></tr>
+  <tr><th>What do we know about quantum attacks?</th><td>Shor gives a polynomial-time attack on a sufficiently capable fault-tolerant quantum computer.</td><td>No efficient quantum algorithm is known for the standardized parameter sets.</td></tr>
+  <tr><th>How large are the keys?</th><td>RSA keys are large; ECC keys are shorter for similar classical security.</td><td>Keys are generally larger than ECC keys. Exact sizes depend on the scheme.</td></tr>
+  <tr><th>What is its status?</th><td>Widely used today; organizations are planning for migration.</td><td>Kyber was standardized by NIST as ML-KEM (FIPS 203); adoption is underway.</td></tr></tbody></table></div>
+  <div class="callout orange"><b>“Collect now, decrypt later” risk</b><p>Someone could save encrypted messages today and try to decrypt them in the future. This matters most for information that must stay secret for many years.</p></div>
+  <h3>A simple transition plan</h3><p><b>Now:</b> find where RSA and ECC are used. <b>Next:</b> test approved post-quantum options and make a migration plan. <b>Over time:</b> replace vulnerable systems carefully so devices and services continue to work together.</p>
+ </div>
+ <div class="card" style="margin-top:1rem"><h3>Quick quiz</h3><p class="muted">Choose one answer per question. Feedback appears immediately; score updates as you answer.</p>
+  <form id="quiz">
+   <fieldset class="quiz-q"><legend>1. What periodic quantity does Shor’s factoring method seek?</legend><label><input type="radio" name="q1" value="a"> The order r of a modulo N</label><label><input type="radio" name="q1" value="b"> Every possible prime factor in parallel</label><label><input type="radio" name="q1" value="c"> The shortest RSA key</label><div class="feedback" aria-live="polite"></div></fieldset>
+   <fieldset class="quiz-q"><legend>2. Why does the QFT help reveal a period?</legend><label><input type="radio" name="q2" value="a"> It removes modular arithmetic</label><label><input type="radio" name="q2" value="b"> Interference concentrates probability near frequencies set by the period</label><label><input type="radio" name="q2" value="c"> It tries all factors without computation</label><div class="feedback" aria-live="polite"></div></fieldset>
+   <fieldset class="quiz-q"><legend>3. Why can a bad basis make Babai rounding worse?</legend><label><input type="radio" name="q3" value="a"> It changes the lattice’s points</label><label><input type="radio" name="q3" value="b"> A skewed basis can make nearest-plane rounding a poorer geometric guess</label><label><input type="radio" name="q3" value="c"> It makes the dimension infinite</label><div class="feedback" aria-live="polite"></div></fieldset>
+   <fieldset class="quiz-q"><legend>4. What role does noise play in LWE?</legend><label><input type="radio" name="q4" value="a"> It hides the exact linear relation while staying small enough for legitimate decoding</label><label><input type="radio" name="q4" value="b"> It makes every secret equally easy to read</label><label><input type="radio" name="q4" value="c"> It is the same as a quantum measurement</label><div class="feedback" aria-live="polite"></div></fieldset>
+   <fieldset class="quiz-q"><legend>5. What is Kyber known as in the NIST standard?</legend><label><input type="radio" name="q5" value="a"> RSA-2048</label><label><input type="radio" name="q5" value="b"> ML-KEM (FIPS 203), based on Module-LWE</label><label><input type="radio" name="q5" value="c"> A proof that lattices are unbreakable</label><div class="feedback" aria-live="polite"></div></fieldset>
+  </form><div class="stepbox"><b>Score: <span id="quizScore">0 / 5 answered</span></b></div>
+ </div>
+</section>
+<div id="status" role="status" aria-live="polite"></div>
+</main>
+<footer><div class="wrap">Interactive teaching models only. They illustrate mathematical ideas and are not cryptographic implementations or security recommendations.</div></footer>
+<script>
+"use strict";
+// Pure arithmetic and number-theory helpers.
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const mod=(a,m)=>((a%m)+m)%m;
+function modPow(a,e,m){let out=1;a=mod(a,m);while(e>0){if(e%2)out=out*a%m;a=a*a%m;e=Math.floor(e/2)}return out}
+function findPeriod(a,N){let value=1;for(let r=1;r<=N*N;r++){value=value*a%N;if(value===1)return r}return null}
+function dft(state){const Q=state.length,out=new Float64Array(Q),active=[];for(let x=0;x<Q;x++)if(state[x]!==0)active.push([x,state[x]]);for(let c=0;c<Q;c++){let re=0,im=0;for(const[x,amplitude]of active){const angle=2*Math.PI*x*c/Q;re+=amplitude*Math.cos(angle);im-=amplitude*Math.sin(angle)}out[c]=(re*re+im*im)/Q}return out}
+function continuedFractions(num,den){let a=num,b=den,terms=[];while(b){terms.push(Math.floor(a/b));[a,b]=[b,a%b]}let p0=0,p1=1,q0=1,q1=0,out=[];for(const term of terms){const p=term*p1+p0,q=term*q1+q0;if(q>0)out.push([p,q]);[p0,p1]=[p1,p];[q0,q1]=[q1,q]}return out}
+function recoverOrder(c,Q,a,N){if(c===0)return null;for(const [,den] of continuedFractions(c,Q)){if(den<1||den>N*N)continue;for(let multiple=1;multiple<=Math.ceil(N/den);multiple++){const candidate=den*multiple;if(modPow(a,candidate,N)===1)return candidate}}return null}
+const factorsFromOrder=(a,N,r)=>{if(!r||r%2||modPow(a,r/2,N)===N-1)return[];return [...new Set([gcd(modPow(a,r/2,N)-1,N),gcd(modPow(a,r/2,N)+1,N)].filter(x=>x>1&&x<N))].sort((x,y)=>x-y)};
+// Small, separate lattice and LWE helpers used by the renderers below.
+function latticeShortest(basis,range=18){let best=null;const n=basis.length;function search(coeffs,depth){if(depth===n){if(coeffs.every(x=>x===0))return;const v=basis[0].map((_,d)=>coeffs.reduce((sum,c,i)=>sum+c*basis[i][d],0));const length=Math.hypot(...v);if(!best||length<best.length-1e-8)best={v,length,coeffs:[...coeffs]};return}for(let c=-range;c<=range;c++){coeffs.push(c);search(coeffs,depth+1);coeffs.pop()}}search([],0);return best}
+function babai(target,basis){if(basis.length!==2)throw new Error("Babai demo currently needs a 2D basis");const[b1,b2]=basis,norm1=b1[0]**2+b1[1]**2;if(norm1===0)throw new Error("Basis vectors must be independent");const projection=(b2[0]*b1[0]+b2[1]*b1[1])/norm1,b2star=[b2[0]-projection*b1[0],b2[1]-projection*b1[1]],norm2=b2star[0]**2+b2star[1]**2;if(norm2<1e-10)throw new Error("Basis vectors must be independent");const c2=Math.round((target[0]*b2star[0]+target[1]*b2star[1])/norm2),residual=[target[0]-c2*b2[0],target[1]-c2*b2[1]],c1=Math.round((residual[0]*b1[0]+residual[1]*b1[1])/norm1),coeff=[c1,c2],point=[c1*b1[0]+c2*b2[0],c1*b1[1]+c2*b2[1]];return{coeff,point,distance:Math.hypot(target[0]-point[0],target[1]-point[1])}}
+function closestLatticePoint(target,basis,range=16){let best=null;for(let i=-range;i<=range;i++)for(let j=-range;j<=range;j++){const point=[i*basis[0][0]+j*basis[1][0],i*basis[0][1]+j*basis[1][1]],distance=Math.hypot(target[0]-point[0],target[1]-point[1]);if(!best||distance<best.distance)best={point,distance,coeff:[i,j]}}return best}
+function seeded(seed){let state=seed>>>0;return()=>{state=(state+0x6D2B79F5)|0;let t=state;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function centered(x,q){x=mod(x,q);return x>q/2?x-q:x}
+function generateLweOne(q,B,rng){const s=1+Math.floor(rng()*(q-1)),samples=[];for(let i=0;i<12;i++){const a=Math.floor(rng()*q),e=Math.floor(rng()*(2*B+1))-B;samples.push({a,b:mod(a*s+e,q),e})}let best=0,bestScore=Infinity;for(let guess=0;guess<q;guess++){const score=samples.reduce((sum,p)=>sum+centered(p.b-p.a*guess,q)**2,0);if(score<bestScore){bestScore=score;best=guess}}const exact=samples.findIndex(p=>p.a!==0);let solved=null;if(exact>=0){for(let guess=0;guess<q;guess++)if(samples.every(p=>mod(p.b-p.a*guess,q)===0)){solved=guess;break}}return{s,samples,best,bestScore,solved}}
+function generateLweVector(B,rng,q=17){const s=[Math.floor(rng()*q),Math.floor(rng()*q)],A=[],e=[],b=[];for(let i=0;i<4;i++){const row=[Math.floor(rng()*q),Math.floor(rng()*q)],err=Math.floor(rng()*(2*B+1))-B;A.push(row);e.push(err);b.push(mod(row[0]*s[0]+row[1]*s[1]+err,q))}return{s,A,e,b,q}}
+function solveModular(A,b,q){const mat=A.map((row,i)=>[...row,mod(b[i],q)]),rows=mat.length,cols=A[0].length;let pivotRow=0,pivots=[];for(let col=0;col<cols;col++){let pivot=pivotRow;while(pivot<rows&&gcd(mat[pivot][col],q)!==1)pivot++;if(pivot===rows)continue;[mat[pivot],mat[pivotRow]]=[mat[pivotRow],mat[pivot]];const inverse=Array.from({length:q},(_,i)=>i).find(i=>mod(i*mat[pivotRow][col],q)===1);for(let j=col;j<=cols;j++)mat[pivotRow][j]=mod(mat[pivotRow][j]*inverse,q);for(let r=0;r<rows;r++)if(r!==pivotRow){const factor=mat[r][col];for(let j=col;j<=cols;j++)mat[r][j]=mod(mat[r][j]-factor*mat[pivotRow][j],q)}pivots.push(col);pivotRow++}if(pivots.length<cols)return null;for(let r=0;r<rows;r++)if(mat[r].slice(0,cols).every(x=>x===0)&&mat[r][cols]!==0)return null;const result=Array(cols).fill(0);for(let r=0;r<pivots.length;r++)result[pivots[r]]=mat[r][cols];return result}
+function vectorIsExact(data,s){return !!s&&data.A.every((row,i)=>mod(row[0]*s[0]+row[1]*s[1],data.q)===data.b[i])}
+const $=id=>document.getElementById(id);
+let statusTimer;function announce(text){const el=$("status");el.textContent=text;el.style.display="block";clearTimeout(statusTimer);statusTimer=setTimeout(()=>el.style.display="none",2600)}
+function drawAxes(ctx,w,h,step=1){ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue("--line");ctx.lineWidth=1;for(let x=0;x<=w;x+=step){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}for(let y=0;y<=h;y+=step){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}}
+function chartColors(){const s=getComputedStyle(document.documentElement);return{blue:s.getPropertyValue("--blue").trim(),orange:s.getPropertyValue("--orange").trim(),purple:s.getPropertyValue("--purple").trim(),green:s.getPropertyValue("--green").trim(),muted:s.getPropertyValue("--muted").trim(),line:s.getPropertyValue("--line").trim(),bg:s.getPropertyValue("--bg").trim(),ink:s.getPropertyValue("--ink").trim()}}
+// Shor tutorial state and rendering.
+let shor={step:0,c:null,recovered:null,measuredValue:null,measuredOffset:null,auto:null};let shorSampleSeed=41;
+function fillBases(){const N=+$("shorN").value,select=$("shorA"),old=+select.value;select.innerHTML="";for(let a=2;a<N;a++)if(gcd(a,N)===1){const op=document.createElement("option");op.value=String(a);op.textContent=String(a);select.append(op)}select.value=String([...select.options].some(o=>+o.value===old)?old:+select.options[0]?.value||2);resetShor()}
+function shorInfo(){const N=+$("shorN").value,a=+$("shorA").value,Q=2**Math.ceil(Math.log2(N*N)),r=findPeriod(a,N);return{N,a,Q,r,values:Array.from({length:Q},(_,x)=>modPow(a,x,N))}}
+function drawPeriod(){const c=$("periodCanvas"),ctx=c.getContext("2d"),rect=c.getBoundingClientRect();if(rect.width<1)return;const dpr=devicePixelRatio||1;c.width=rect.width*dpr;c.height=250*dpr;ctx.scale(dpr,dpr);const w=rect.width,h=250,{N,a,Q,r,values}=shorInfo(),colors=chartColors();ctx.clearRect(0,0,w,h);const m={l:35,r:10,t:14,b:25},plotW=w-m.l-m.r,plotH=h-m.t-m.b;ctx.strokeStyle=colors.line;ctx.beginPath();ctx.moveTo(m.l,m.t);ctx.lineTo(m.l,h-m.b);ctx.lineTo(w-m.r,h-m.b);ctx.stroke();const offset=shor.measuredOffset??0,count=Q;if(Q<=512){const barW=Math.max(.4,plotW/count*.72);for(let x=0;x<count;x++){const bh=(values[x]/N)*(plotH-4),px=m.l+x*plotW/count,py=h-m.b-bh,isSpike=shor.step>=3?x%r===offset:x%r===0;ctx.fillStyle=(shor.step>=1&&isSpike)?colors.orange:colors.blue;ctx.fillRect(px,py,barW,bh);if(shor.step>=2&&isSpike){ctx.fillStyle=colors.ink;ctx.beginPath();ctx.arc(px+barW/2,py-4,2.4,0,2*Math.PI);ctx.fill()}}}else{ctx.strokeStyle=colors.blue;ctx.lineWidth=1.5;ctx.beginPath();for(let x=0;x<count;x++){const px=m.l+x*plotW/(count-1),py=h-m.b-(values[x]/N)*(plotH-4);if(x===0)ctx.moveTo(px,py);else ctx.lineTo(px,py)}ctx.stroke();for(let x=shor.step>=3?offset:0;x<count;x+=r){const px=m.l+x*plotW/(count-1),py=h-m.b-(values[x]/N)*(plotH-4);ctx.fillStyle=shor.step>=1?colors.orange:colors.blue;ctx.beginPath();ctx.arc(px,py,2.5,0,2*Math.PI);ctx.fill()}}ctx.fillStyle=colors.muted;ctx.font="11px system-ui";ctx.fillText("x →",w-34,h-5);ctx.fillText(`f(x), a=${a}, N=${N}`,m.l,11);$("periodValue").textContent=`r = ${r}`;$("qSize").textContent=`Q = ${Q} (n=${Math.log2(Q)})`; $("gcdBadge").textContent=`gcd(${a}, ${N}) = ${gcd(a,N)}`;}
+function drawQft(){const c=$("qftCanvas"),ctx=c.getContext("2d"),rect=c.getBoundingClientRect();if(rect.width<1)return;const dpr=devicePixelRatio||1;c.width=rect.width*dpr;c.height=250*dpr;ctx.scale(dpr,dpr);const w=rect.width,h=250,colors=chartColors();ctx.clearRect(0,0,w,h);ctx.strokeStyle=colors.line;ctx.beginPath();ctx.moveTo(32,12);ctx.lineTo(32,h-24);ctx.lineTo(w-8,h-24);ctx.stroke();if(shor.step<4){ctx.fillStyle=colors.muted;ctx.font="13px system-ui";ctx.fillText("Advance to the QFT step to see the distribution.",43,40);return}const {Q,r}=shorInfo(),state=new Float64Array(Q);const N=+$("shorN").value,a=+$("shorA").value,value=shor.measuredValue??modPow(a,0,N);const indices=[];for(let x=0;x<Q;x++)if(modPow(a,x,N)===value)indices.push(x);for(const x of indices)state[x]=1/Math.sqrt(indices.length);const probs=dft(state),max=Math.max(...probs),bw=(w-44)/Q;for(let c=0;c<Q;c++){const bh=probs[c]/max*(h-45);ctx.fillStyle=colors.purple;ctx.fillRect(34+c*bw,h-24-bh,Math.max(.7,bw*.8),bh)}for(let k=0;k<r;k++){const x=Math.round(k*Q/r),px=34+x*bw;ctx.strokeStyle=colors.orange;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(px,14);ctx.lineTo(px,h-24);ctx.stroke();ctx.setLineDash([])}ctx.fillStyle=colors.muted;ctx.font="11px system-ui";ctx.fillText("frequency c →",w-92,h-5);ctx.fillText("peak locations are near multiples of Q/r",40,13);}
+function drawShor(){drawPeriod();drawQft()}
+const shorLines=[
+ "<strong>Step 1 · Choose a.</strong> We need a value that shares no factor with N. Here gcd(a, N) = 1.",
+ "<strong>Step 2 · Watch the pattern.</strong> The bars repeat after r steps: a<sup>x+r</sup> gives the same remainder as a<sup>x</sup>.",
+ "<strong>Step 3 · Measure a function value.</strong> The first quantum register is left with possible x values spaced r steps apart. The highlighted marks show those values.",
+ "<strong>Step 4 · Use the QFT.</strong> The QFT turns the spacing into peaks near c = kQ/r. Their locations carry information about the repeat.",
+ "<strong>Step 5 · Estimate the repeat.</strong> A weighted measurement picks c. A continued-fraction calculation uses c/Q to estimate r; a sample can fail, so retry if needed.",
+ "<strong>Step 6 · Check for factors.</strong> When r is even and a<sup>r/2</sup> is not −1 mod N, two greatest-common-divisor calculations may reveal the factors."
+];
+function weightedSample(probs,rng=Math.random){const sum=probs.reduce((a,b)=>a+b,0),draw=rng()*sum;let accum=0;for(let i=0;i<probs.length;i++){accum+=probs[i];if(draw<=accum)return i}return probs.length-1}
+function runShorStep(){if(shor.step>=6)return;shor.step++;$("shorExplain").innerHTML=shorLines[shor.step-1];const {N,a,Q,r}=shorInfo();if(shor.step===3){const rng=seeded(shorSampleSeed++);shor.measuredOffset=Math.floor(rng()*r);shor.measuredValue=modPow(a,shor.measuredOffset,N);$("shorExplain").innerHTML+=` The second register measurement is f(x) = ${shor.measuredValue}; the first-register spikes occur at x ≡ ${shor.measuredOffset} (mod ${r}).`}if(shor.step===5){const state=new Float64Array(Q),v=shor.measuredValue??modPow(a,0,N),xs=[];for(let x=0;x<Q;x++)if(modPow(a,x,N)===v)xs.push(x);xs.forEach(x=>state[x]=1/Math.sqrt(xs.length));shor.c=weightedSample(dft(state),seeded(shorSampleSeed++));shor.recovered=recoverOrder(shor.c,Q,a,N);$("measurement").textContent=`c = ${shor.c}`;const rec=shor.recovered;$("shorResult").innerHTML=rec?`Measured c/Q = ${shor.c}/${Q}; continued fractions and order check recovered r = ${rec}.`:`Measured c/Q = ${shor.c}/${Q}; this sample did not recover an order. Retry the measurement or choose another base.`;$("shorRetry").hidden=!!rec}else if(shor.step===6){const rec=shor.recovered||r,factors=factorsFromOrder(a,N,rec);$("shorRetry").hidden=true;if(factors.length===2)$("shorResult").innerHTML=`Recovered r = ${rec} (even). gcd(${a}<sup>${rec/2}</sup> − 1, ${N}) and gcd(${a}<sup>${rec/2}</sup> + 1, ${N}) give factors <b>${factors[0]} × ${factors[1]} = ${N}</b>.`;else{$("shorResult").innerHTML=`Post-processing failed for this base/order (r=${rec}). This can happen when r is odd or a<sup>r/2</sup> ≡ −1 (mod N). Reset and choose another a.`;$("shorRetry").hidden=false}}$("shorStep").disabled=shor.step>=6;drawShor()}
+function resetShor(){if(shor.auto)clearInterval(shor.auto);shor={step:0,c:null,recovered:null,measuredValue:null,measuredOffset:null,auto:null};shorSampleSeed=41;$("shorStep").disabled=false;$("shorAuto").textContent="Play steps";$("shorRetry").hidden=true;$("measurement").textContent="c = —";$("shorExplain").innerHTML="<strong>Start here:</strong> pick N and a. Choose a value a that shares no factor with N, then follow the repeating powers.";$("shorResult").textContent="The chart shows the repeating pattern. Step through to see how its repeat can reveal factors.";drawShor()}
+function retryShor(){if(shor.step<4)return;shor.step=4;shor.recovered=null;$("shorRetry").hidden=true;$("shorStep").disabled=false;runShorStep()}
+
+// 2D/3D lattice model; all drawing is a view of the same integer combinations.
+let basis=[[2,0],[0,2]],target=null,dragIndex=-1,view3d=false,rotation={x:-.55,y:.65},pointer=null;
+function worldToCanvas(v){const c=$("latticeCanvas"),scale=34;return[c.width/2+v[0]*scale,c.height/2-v[1]*scale]}
+function drawArrow(ctx,from,to,color){ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(...from);ctx.lineTo(...to);ctx.stroke();const ang=Math.atan2(to[1]-from[1],to[0]-from[0]);ctx.beginPath();ctx.moveTo(...to);ctx.lineTo(to[0]-11*Math.cos(ang-.5),to[1]-11*Math.sin(ang-.5));ctx.lineTo(to[0]-11*Math.cos(ang+.5),to[1]-11*Math.sin(ang+.5));ctx.closePath();ctx.fill()}
+function drawLattice(){const c=$("latticeCanvas"),ctx=c.getContext("2d"),w=c.width,h=c.height,colors=chartColors();ctx.clearRect(0,0,w,h);if(view3d){draw3d(ctx,w,h,colors);return}const step=34;drawAxes(ctx,w,h,step);const short=latticeShortest(basis);for(let i=-12;i<=12;i++)for(let j=-12;j<=12;j++){const v=[i*basis[0][0]+j*basis[1][0],i*basis[0][1]+j*basis[1][1]],p=worldToCanvas(v);if(p[0]<0||p[0]>w||p[1]<0||p[1]>h)continue;ctx.fillStyle=colors.blue;ctx.beginPath();ctx.arc(p[0],p[1],2.7,0,2*Math.PI);ctx.fill()}const origin=worldToCanvas([0,0]);drawArrow(ctx,origin,worldToCanvas(basis[0]),colors.blue);drawArrow(ctx,origin,worldToCanvas(basis[1]),colors.purple);const shortEnd=worldToCanvas(short.v);ctx.strokeStyle=colors.orange;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(...origin);ctx.lineTo(...shortEnd);ctx.stroke();ctx.fillStyle=colors.ink;ctx.font="bold 14px system-ui";ctx.fillText("b₁",...worldToCanvas(basis[0]));ctx.fillText("b₂",...worldToCanvas(basis[1]));ctx.fillText(`shortest ${short.length.toFixed(2)}`,shortEnd[0]+5,shortEnd[1]-5);if(target){const t=worldToCanvas(target),guess=babai(target,basis),truePt=closestLatticePoint(target,basis),g=worldToCanvas(guess.point),truth=worldToCanvas(truePt.point);ctx.fillStyle=colors.purple;ctx.beginPath();ctx.arc(...t,7,0,2*Math.PI);ctx.fill();ctx.strokeStyle=colors.green;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(...t);ctx.lineTo(...g);ctx.stroke();ctx.fillStyle=colors.green;ctx.beginPath();ctx.arc(...g,5,0,2*Math.PI);ctx.fill();ctx.strokeStyle=colors.orange;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(...t);ctx.lineTo(...truth);ctx.stroke();ctx.setLineDash([]);$("babaiInfo").textContent=`${guess.point.map(x=>x.toFixed(1))}; d=${guess.distance.toFixed(2)}`;$("closestInfo").textContent=`${truePt.point.map(x=>x.toFixed(1))}; d=${truePt.distance.toFixed(2)}`;$("latticeExplain").textContent=guess.distance<truePt.distance+1e-7?"For this target, Babai rounding landed on a closest lattice point.":"Babai rounding missed the closest point for this skewed basis; compare the green guess with the orange dashed segment."}else{$("babaiInfo").textContent="Click canvas";$("closestInfo").textContent="—"}$("shortestInfo").textContent=`${short.v.map(x=>x.toFixed(1))}, length ${short.length.toFixed(2)}`}
+function project3(v,colors){const[x,y,z]=v,cy=Math.cos(rotation.y),sy=Math.sin(rotation.y),cx=Math.cos(rotation.x),sx=Math.sin(rotation.x),xx=x*cy-z*sy,zz=x*sy+z*cy,yy=y*cx-zz*sx,z2=y*sx+zz*cx,scale=310/(z2+13);return[380+xx*scale,250-yy*scale]}
+const basis3=[[2,0,0],[0,2,0],[0,0,2]];
+function draw3d(ctx,w,h,colors){ctx.fillStyle=colors.muted;ctx.font="13px system-ui";ctx.fillText("3D projected lattice · drag to rotate",14,23);for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++)for(let k=-4;k<=4;k++){const p=project3([i*2,j*2,k*2]);if(p[0]<0||p[0]>w||p[1]<0||p[1]>h)continue;ctx.fillStyle=colors.blue;ctx.beginPath();ctx.arc(...p,2.6,0,2*Math.PI);ctx.fill()}const origin=project3([0,0,0]);for(const v of basis3)drawArrow(ctx,origin,project3(v),colors.purple);const end=project3([2,0,0]);ctx.strokeStyle=colors.orange;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(...origin);ctx.lineTo(...end);ctx.stroke();$("shortestInfo").textContent="(±2, 0, 0), length 2.00";$("babaiInfo").textContent="3D mode";$("closestInfo").textContent="Rotation is projection only"}
+function canvasPoint(ev){const r=$("latticeCanvas").getBoundingClientRect(),x=(ev.clientX-r.left)*$("latticeCanvas").width/r.width,y=(ev.clientY-r.top)*$("latticeCanvas").height/r.height;return[x,y]}
+function pointerDown(ev){const c=$("latticeCanvas");pointer=canvasPoint(ev);c.setPointerCapture(ev.pointerId);if(view3d)return;const ends=basis.map(worldToCanvas);dragIndex=ends.findIndex(p=>Math.hypot(p[0]-pointer[0],p[1]-pointer[1])<20)}
+function pointerMove(ev){if(!pointer)return;const p=canvasPoint(ev);if(view3d){rotation.y+=(p[0]-pointer[0])*.009;rotation.x+=(p[1]-pointer[1])*.009;pointer=p;drawLattice();return}if(dragIndex>=0){const v=[(p[0]-$("latticeCanvas").width/2)/34,-(p[1]-$("latticeCanvas").height/2)/34],snapped=v.map(x=>Math.round(x*2)/2);basis[dragIndex]=snapped;if(Math.abs(basis[0][0]*basis[1][1]-basis[0][1]*basis[1][0])<.25)basis[dragIndex][1]+=.5;drawLattice()}}
+function pointerUp(ev){if(!pointer)return;const p=canvasPoint(ev);if(!view3d&&dragIndex<0&&Math.hypot(p[0]-pointer[0],p[1]-pointer[1])<5)target=[(p[0]-$("latticeCanvas").width/2)/34,-(p[1]-$("latticeCanvas").height/2)/34];pointer=null;dragIndex=-1;drawLattice()}
+function goodBasis(){basis=[[2,0],[0,2]];drawLattice()}
+function badBasis(){basis=[[2,8],[0,2]];drawLattice()}
+function reduceBasis(){basis=[[2,8],[0,2]];let count=0;const start=performance.now();function animate(){if(count++<2){basis[0]=[basis[0][0]-2*basis[1][0],basis[0][1]-2*basis[1][1]];drawLattice();setTimeout(animate,180)}else{drawLattice();$("latticeExplain").textContent=`Gauss reduction produced a short, nearly orthogonal basis in ${Math.round(performance.now()-start)} ms. In 2D this is efficient; high dimensions are a different problem.`}}animate()}
+
+// Seeded sample lifecycle and LWE visualizations.
+let sampleSeed=1001,oneData,vectorData,cryptoData;
+function rngFor(seed){return seeded(seed)}
+function makeCryptoData(rng,B){const q=17,n=2,A=[],b=[],s=[Math.floor(rng()*q),Math.floor(rng()*q)],errors=[];for(let i=0;i<12;i++){const row=[Math.floor(rng()*q),Math.floor(rng()*q)],e=Math.floor(rng()*(2*B+1))-B;A.push(row);errors.push(e);b.push(mod(row[0]*s[0]+row[1]*s[1]+e,q))}return{q,A,b,s,errors}}
+function refreshLwe(){const B=+$("noise").value,q=+$("qOne").value,rng=rngFor(sampleSeed);oneData=generateLweOne(q,B,rng);vectorData=generateLweVector(B,rng);cryptoData=makeCryptoData(rng,B);$("noiseValue").textContent=String(B);$("seedBadge").textContent=`seed ${sampleSeed}`;renderLwe()}
+function drawOne(){const c=$("lweCanvas"),ctx=c.getContext("2d"),w=c.width,h=c.height,q=+$("qOne").value,colors=chartColors();ctx.clearRect(0,0,w,h);const pad={l:46,r:20,t:24,b:40},unit=Math.min((w-pad.l-pad.r)/(q-1),(h-pad.t-pad.b)/(q-1)),ox=pad.l,oy=h-pad.b;ctx.strokeStyle=colors.line;ctx.lineWidth=1;for(let i=0;i<q;i++){const x=ox+i*unit,y=oy-i*unit;ctx.beginPath();ctx.moveTo(x,pad.t);ctx.lineTo(x,oy);ctx.stroke();ctx.beginPath();ctx.moveTo(ox,y);ctx.lineTo(w-pad.r,y);ctx.stroke()}ctx.fillStyle=colors.muted;ctx.font="12px system-ui";ctx.fillText("aᵢ →",w/2,h-8);ctx.save();ctx.translate(14,h/2);ctx.rotate(-Math.PI/2);ctx.fillText("bᵢ mod q →",0,0);ctx.restore();for(let a=0;a<q;a++){const x=ox+a*unit,y=oy-mod(a*oneData.best,q)*unit;ctx.fillStyle=colors.orange;ctx.setLineDash([3,5]);ctx.beginPath();ctx.arc(x,y,2,0,2*Math.PI);ctx.fill();ctx.setLineDash([])}for(const p of oneData.samples){const x=ox+p.a*unit,y=oy-p.b*unit;ctx.fillStyle=colors.blue;ctx.beginPath();ctx.arc(x,y,5,0,2*Math.PI);ctx.fill();ctx.strokeStyle=colors.ink;ctx.stroke()}}
+function renderMatrix(){const d=vectorData;let html='<table class="matrix" aria-label="LWE matrix equation"><thead><tr><th>A row</th><th>a₁</th><th>a₂</th><th>error e</th><th>b</th></tr></thead><tbody>';for(let i=0;i<d.A.length;i++)html+=`<tr><th>${i+1}</th><td>${d.A[i][0]}</td><td>${d.A[i][1]}</td><td>${d.e[i]}</td><td>${d.b[i]}</td></tr>`;html+='</tbody></table><p class="math">b = A·s + e (mod 17); s is hidden until the exact solver recovers it.</p>';$("matrixDisplay").innerHTML=html}
+function renderLwe(){drawOne();renderMatrix();const exact=oneData.solved,perfect=oneData.best===oneData.s;$("oneResult").innerHTML=+$("noise").value===0?`<b>Zero noise:</b> exact modular solving recovers s = ${oneData.solved===null?"—":oneData.solved}; generated secret s = ${oneData.s}.`:`<b>Noisy samples:</b> best-fit candidate s = ${oneData.best} (generated s = ${oneData.s}; ${perfect?"recovered in this sample":"not recovered in this sample"}). Brute force still checks only q possibilities for n = 1.`;if(+$("noise").value!==0&&exact!==null)$("oneResult").innerHTML+=` Exact fit happens for this sample (s=${exact}); noise does not guarantee every tiny instance fails.`;$("vectorResult").textContent=`Current system has ${vectorData.A.length} equations and ${vectorData.s.length} unknowns; use the exact solver to test consistency.`;const q=17;$("scaleRows").innerHTML=[2,10,50,256].map(n=>{const log=n*Math.log10(q),count=log<15?Math.round(q**n).toLocaleString():`≈ 10^${log.toFixed(1)}`,seconds=log-9;let time=seconds<-3?`${(10**seconds).toExponential(1)} s`:seconds<6?`${(10**seconds).toFixed(1)} s`:seconds<8?`${(10**(seconds-3)).toFixed(1)} h`:`≈ 10^${(seconds-Math.log10(31536000)).toFixed(1)} years`;return`<tr><td>${n}</td><td>${count}</td><td>${time}</td></tr>`}).join("");$("bruteResult").textContent="Candidate counts use q = 17 and a hypothetical 10⁹ candidate checks/s. This is a scale illustration, not a benchmark."; }
+function solveLwe(){const sol=solveModular(vectorData.A,vectorData.b,vectorData.q);if(!sol){$("vectorResult").innerHTML="<b>No exact solution:</b> the modular equations are inconsistent or underdetermined at this parameter setting. With nonzero error, this is expected—but not guaranteed in a tiny sample.";return}if(!vectorIsExact(vectorData,sol)){$("vectorResult").innerHTML=`<b>Solver result s = (${sol.join(", ")}), but it does not satisfy every equation exactly.</b> Unexpected residual; inspect this sample.`;return}$("vectorResult").innerHTML=`<b>Exact solution recovered:</b> s = (${sol.join(", ")}). Hidden secret was (${vectorData.s.join(", ")}). The exact solve succeeds when the errors happen to be zero.`}
+function bruteLwe(){const d=vectorData,count=d.q**2,sol=solveModular(d.A,d.b,d.q),actual=vectorIsExact(d,sol);$("bruteResult").innerHTML=`Brute-force search space: <b>${count.toLocaleString()} candidates</b> for q=${d.q}, n=2. This toy space is instantly searchable. Exact secret match in current data: <b>${actual&&sol.join(",")===d.s.join(",")?"yes":"no"}</b>. Candidate counts for bigger n are in the table.`}
+function encryptBit(){const d=cryptoData,rng=rngFor(sampleSeed+991),bit=Math.floor(rng()*2),chosen=[];for(let i=0;i<d.A.length;i++)if(rng()<.5)chosen.push(i);if(chosen.length===0)chosen.push(Math.floor(rng()*d.A.length));const u=[0,0];let v=bit*Math.floor(d.q/2),noiseSum=0;for(const i of chosen){u[0]=mod(u[0]+d.A[i][0],d.q);u[1]=mod(u[1]+d.A[i][1],d.q);v=mod(v+d.b[i],d.q);noiseSum+=d.errors[i]}const masked=mod(v-u[0]*d.s[0]-u[1]*d.s[1],d.q),decoded=masked>=d.q/4&&masked<=3*d.q/4?1:0;const good=decoded===bit;$("cryptoDisplay").innerHTML=`<p><b>Bit ${bit}</b> · subset rows ${chosen.map(i=>i+1).join(", ")} of 12.</p><p class="math">u=(${u.join(", ")}), v=${v}; v−u·s ≡ ${masked} (mod 17)</p><p>Accumulated error = ${noiseSum}; decoder chooses ${decoded} because this residue is ${decoded?"closer to 8 (q/2)":"closer to 0"}.</p><b class="${good?"correct":"wrong"}">${good?"Decrypted correctly":"Decryption failed: noise crossed the decision boundary"}</b>`}
+
+// Accessible tabs, controls, quiz, and resize redraws.
+const tabs=[...document.querySelectorAll(".tab")];function activateTab(tab){tabs.forEach(t=>{const active=t===tab;t.setAttribute("aria-selected",String(active));t.tabIndex=active?0:-1;$(t.getAttribute("aria-controls")).classList.toggle("active",active)});if(tab.id==="tab-shor")drawShor();if(tab.id==="tab-lattice")drawLattice();if(tab.id==="tab-lwe")renderLwe()}
+tabs.forEach((tab,i)=>{tab.addEventListener("click",()=>activateTab(tab));tab.addEventListener("keydown",ev=>{let next=i;if(ev.key==="ArrowRight")next=(i+1)%tabs.length;else if(ev.key==="ArrowLeft")next=(i+tabs.length-1)%tabs.length;else if(ev.key==="Home")next=0;else if(ev.key==="End")next=tabs.length-1;else return;ev.preventDefault();tabs[next].focus();activateTab(tabs[next])})});
+$("shorN").addEventListener("change",fillBases);$("shorA").addEventListener("change",resetShor);$("shorStep").addEventListener("click",runShorStep);$("shorReset").addEventListener("click",resetShor);$("shorRetry").addEventListener("click",retryShor);
+$("shorAuto").addEventListener("click",()=>{if(shor.auto){clearInterval(shor.auto);shor.auto=null;$("shorAuto").textContent="Play steps"}else{$("shorAuto").textContent="Pause";shor.auto=setInterval(()=>{if(shor.step>=6){clearInterval(shor.auto);shor.auto=null;$("shorAuto").textContent="Play steps"}else runShorStep()},750)}});
+$("goodBasis").addEventListener("click",goodBasis);$("badBasis").addEventListener("click",badBasis);$("reduceBasis").addEventListener("click",reduceBasis);$("mode3d").addEventListener("click",ev=>{view3d=!view3d;ev.currentTarget.textContent=view3d?"Switch to 2D view":"Switch to 3D view";ev.currentTarget.setAttribute("aria-pressed",String(view3d));drawLattice()});
+$("latticeCanvas").addEventListener("pointerdown",pointerDown);$("latticeCanvas").addEventListener("pointermove",pointerMove);$("latticeCanvas").addEventListener("pointerup",pointerUp);$("latticeCanvas").addEventListener("pointercancel",()=>{pointer=null;dragIndex=-1});
+$("noise").addEventListener("input",refreshLwe);$("qOne").addEventListener("change",refreshLwe);$("newSamples").addEventListener("click",()=>{sampleSeed++;refreshLwe()});$("solveLwe").addEventListener("click",solveLwe);$("bruteLwe").addEventListener("click",bruteLwe);$("encryptBit").addEventListener("click",encryptBit);
+const quizAnswers={q1:["a","The order r is the period of aˣ mod N."],q2:["b","QFT interference concentrates probability near multiples of Q/r."],q3:["b","Skew changes the basis geometry; nearest-plane rounding may miss the geometrically closest point."],q4:["a","Small noise hides exact linear structure while decoding is designed to tolerate bounded noise."],q5:["b","Kyber was standardized as ML-KEM (FIPS 203), based on Module-LWE."]};
+function updateQuiz(){let score=0,answered=0;for(const [name,[answer,explain]] of Object.entries(quizAnswers)){const selected=document.querySelector(`input[name="${name}"]:checked`),feedback=document.querySelector(`input[name="${name}"]`).closest("fieldset").querySelector(".feedback");if(!selected){feedback.textContent="";continue}answered++;const right=selected.value===answer;if(right)score++;feedback.textContent=(right?"Correct. ":"Not quite. ")+explain;feedback.className=`feedback ${right?"correct":"wrong"}`} $("quizScore").textContent=`${score} / ${answered} answered${answered===5?"":""}`}
+$("quiz").addEventListener("change",updateQuiz);
+let resizeTimer;window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{drawShor();drawLattice();drawOne()},80)});
+
+// Hidden deterministic self-test: run runSelfTests() in the console or open ?test.
+function runSelfTests(){const checks=[];function check(name,condition){if(!condition)throw new Error("Self-test failed: "+name);checks.push(name)}
+ check("order of 7 mod 15 is 4",findPeriod(7,15)===4);check("factors of 15",factorsFromOrder(7,15,4).join(",")==="3,5");const r21=findPeriod(2,21);check("factors of 21",factorsFromOrder(2,21,r21).join(",")==="3,7");
+ const g=[[2,0],[0,2]],bad=[[2,8],[0,2]];check("unimodular lattice transform preserves shortest length",Math.abs(latticeShortest(g).length-latticeShortest(bad).length)<1e-9);
+ const zero=generateLweVector(0,seeded(10));check("zero-error LWE solved exactly",vectorIsExact(zero,solveModular(zero.A,zero.b,17))&&solveModular(zero.A,zero.b,17).join(",")===zero.s.join(","));
+ const q=256,state=new Float64Array(q),xs=[];for(let x=0;x<q;x+=4)xs.push(x);xs.forEach(x=>state[x]=1/Math.sqrt(xs.length));const probs=dft(state),peak=Array.from(probs,(p,i)=>[p,i]).sort((a,b)=>b[0]-a[0]).slice(0,4).map(x=>x[1]).sort((a,b)=>a-b);check("QFT peaks for N=15,a=7,Q=256",peak.join(",")==="0,64,128,192");
+ return`Passed ${checks.length} self-tests: ${checks.join("; ")}`;}
+window.runSelfTests=runSelfTests;
+function initialize(){fillBases();goodBasis();refreshLwe();renderLwe();if(location.search.includes("test")){try{console.info(runSelfTests());announce("Self-tests passed (see console).")}catch(error){console.error(error);announce(error.message)}}}
+initialize();
+</script>
+</body>
+</html>
